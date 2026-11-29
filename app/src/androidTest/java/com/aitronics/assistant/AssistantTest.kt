@@ -285,8 +285,10 @@ class AssistantTest {
         org.junit.Assert.assertTrue(image.outWidth > 0 && image.outHeight > 0)
         button("Continue to Instagram")!!.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
         ui.waitUntil(5000) { button("Instagram is unavailable") != null }
-        button("Cancel")!!.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
-        waitForReply("Photo workflow closed.")
+        val cancel = inst.uiAutomation.rootInActiveWindow.findAccessibilityNodeInfosByText("Cancel")
+            .single { it.isClickable && it.text?.toString().equals("Cancel", ignoreCase = true) }
+        org.junit.Assert.assertTrue(cancel.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
+        ui.waitUntil(10000) { button("Photo workflow closed.") != null }
         ui.waitUntil(5000) { !captured.exists() }
     }
 
