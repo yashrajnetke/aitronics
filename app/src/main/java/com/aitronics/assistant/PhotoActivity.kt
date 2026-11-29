@@ -58,7 +58,14 @@ class PhotoActivity : ComponentActivity() {
         body.addView(status)
         body.addView(frame, LinearLayout.LayoutParams(-1,0,1f))
         body.addView(share)
-        body.addView(Button(this).apply { text="Cancel"; setOnClickListener { finish() } })
+        body.addView(Button(this).apply { text="Cancel"; setOnClickListener {
+            failed = true
+            handler.removeCallbacksAndMessages(null)
+            provider?.unbindAll()
+            file.delete()
+            setResult(RESULT_CANCELED)
+            finish()
+        } })
         setContentView(body)
         when {
             handedOff -> finish()

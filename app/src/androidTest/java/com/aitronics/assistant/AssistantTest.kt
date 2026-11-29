@@ -288,8 +288,9 @@ class AssistantTest {
         val cancel = inst.uiAutomation.rootInActiveWindow.findAccessibilityNodeInfosByText("Cancel")
             .single { it.isClickable && it.text?.toString().equals("Cancel", ignoreCase = true) }
         org.junit.Assert.assertTrue(cancel.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
-        ui.waitUntil(10000) { button("Photo workflow closed.") != null }
-        ui.waitUntil(5000) { !captured.exists() }
+        ui.waitUntil(15000) { !captured.exists() }
+        ui.waitUntil(15000) { ui.activityRule.scenario.state == androidx.lifecycle.Lifecycle.State.RESUMED }
+        waitForReply("Photo workflow closed.")
     }
 
     @Test fun localContextEvictsOldTurnsAndPreservesTheCurrentQuestion() {
