@@ -11,7 +11,11 @@ internal object PhotoCommand {
     private val share = setOf("upload", "uplode", "share", "post")
     fun matches(input: String): Boolean {
         if (input.length > 180) return false
-        val words = input.lowercase(Locale.ROOT).trim().trimEnd('!', '.')
+        val normalized = input.lowercase(Locale.ROOT).trim().trimEnd('!', '.')
+            .replace(Regex("""\binsta gram\b"""), "instagram")
+            .replace(Regex("""\bup load\b"""), "upload")
+            .replace(Regex("""\bupload done (insta(?:gram)?)$"""), "upload on $1")
+        val words = normalized
             .split(Regex("""[\s,]+""")).filter { it !in fillers }
         val start = if (words.size == 6 && words[0] in setOf("open", "launch", "start") && SpokenMatch.near(words[1], camera)) 2 else 0
         if (words.size - start != 4) return false

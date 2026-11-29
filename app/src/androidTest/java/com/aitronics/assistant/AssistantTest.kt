@@ -166,6 +166,9 @@ class AssistantTest {
                     val heard = recognize(name)
                     org.junit.Assert.assertEquals("$name decoded as $heard", expected, WakeCommands.normalizeSpeech(heard, phrase))
                 }
+                val photoSpeech = recognize("photo-plan")
+                val photoWords = WakeCommands.normalizeSpeech(photoSpeech, phrase)
+                org.junit.Assert.assertTrue("Photo workflow decoded as $photoSpeech", PhotoCommand.matches(photoWords))
                 org.junit.Assert.assertNull(WakeCommands.afterWake(recognize("negative"), phrase))
             }
         } finally { directory.deleteRecursively() }
@@ -246,7 +249,7 @@ class AssistantTest {
         org.junit.Assert.assertTrue(PhotoCommand.matches(text))
         org.junit.Assert.assertTrue(PhotoCommand.matches("Open camera, click a photo and upload it on Insta"))
         org.junit.Assert.assertTrue(PhotoCommand.matches("take a picture then share it to Instagram"))
-        for (unsafe in listOf("don't click a photo and post to insta", "close camera click photo upload on insta", "upload photo then open camera", "click photo and post on Instagram without review", "open camera")) {
+        for (unsafe in listOf("don't click a photo and post to insta", "open camera click photo don't upload on insta", "close camera click photo upload on insta", "upload photo then open camera", "click photo and post on Instagram without review", "open camera")) {
             org.junit.Assert.assertFalse(unsafe, PhotoCommand.matches(unsafe))
         }
         org.junit.Assert.assertFalse(SpokenMatch.near("mail", setOf("dial")))
