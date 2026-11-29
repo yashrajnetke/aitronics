@@ -61,6 +61,18 @@ object WakeCommands {
         }
     }
 
+    // Ambient speech can trigger only complete, reversible commands. Never route
+    // unmatched words into general chat, accessibility, or an outbound action.
+    fun directCommand(words: String): String? {
+        val input = words.lowercase().trim().trimEnd('.', '!', '?').removePrefix("please ").removeSuffix(" please")
+        return when (input) {
+            "open camera", "open the camera", "launch camera", "start camera", "open camra", "open and camera" -> "open camera"
+            "turn on flashlight", "turn off flashlight", "volume up", "volume down", "battery level", "battery status" -> input
+            "battery a level" -> "battery level"
+            else -> null
+        }
+    }
+
     fun local(context: Context, command: String): String? {
         DeviceReadings.answer(context, command)?.let { return it }
         return when(command.lowercase()) {

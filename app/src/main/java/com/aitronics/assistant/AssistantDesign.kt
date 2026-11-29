@@ -73,7 +73,7 @@ val Edge = Color(0xFF30394A)
         Switch(modifier=Modifier.semantics { contentDescription="Neon wake bubble" },checked=NeonBubble.enabled,onCheckedChange={configure(it,NeonBubble.pinned)})
     }
     if(NeonBubble.enabled) {
-        Row(verticalAlignment=Alignment.CenterVertically) {
+        if (!NeonBubble.directMode) Row(verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f)){ Text("Keep bubble visible"); Text("While hands-free listening is on",color=Muted,fontSize=12.sp) }
             Switch(modifier=Modifier.semantics { contentDescription="Keep bubble visible" },checked=NeonBubble.pinned,onCheckedChange={configure(true,it)})
         }

@@ -26,6 +26,7 @@ class BackgroundWake : Service() {
         var status by mutableStateOf("")
             private set
         private var listener: BackgroundWake? = null
+        @Volatile internal var appSpeaker: TextToSpeech? = null
         fun listenForQuestion(): Boolean {
             val active = listener ?: return false
             active.triggeredUntil = SystemClock.elapsedRealtime() + 15000
@@ -34,6 +35,12 @@ class BackgroundWake : Service() {
             active.handler.removeCallbacks(active.questionTimeout)
             active.handler.postDelayed(active.questionTimeout,15050)
             return true
+        }
+        internal fun modeChanged() {
+            listener?.let { active ->
+                active.followUntil = 0; active.triggeredUntil = 0
+                active.update(active.readyStatus())
+            }
         }
         internal fun finalTranscript(words: String) { listener?.heard(words) }
         var foregroundCommand: ((String) -> Boolean)? = null
@@ -117,6 +124,8 @@ class BackgroundWake : Service() {
         status = message
         notifications.notify(id,notice(message,ticket))
     }
+    private fun directEnabled() = prefs(this).getBoolean("directCommands", false)
+    private fun readyStatus() = if (directEnabled()) "Listening for direct commands" else "Listening for “$phrase”"
     private fun modelPath(): File {
         val name = "vosk-model-small-en-us-0.15"
         val ready = File(noBackupFilesDir,name)
@@ -154,13 +163,13 @@ class BackgroundWake : Service() {
                 check(mic.state == AudioRecord.STATE_INITIALIZED)
                 mic.startRecording()
                 check(mic.recordingState == AudioRecord.RECORDSTATE_RECORDING)
-                handler.post { if (live) { listener=this; update("Listening for “$phrase”"); NeonBubble.attach(this) } }
+                handler.post { if (live) { listener=this; update(readyStatus()); NeonBubble.attach(this) } }
                 val samples = ShortArray(1600)
                 var discarding = false
                 while(live) {
                     val count = mic.read(samples,0,samples.size)
                     check(count > 0)
-                    if (speaker?.isSpeaking == true || SystemClock.elapsedRealtime() < suppressAudioUntil) {
+                    if (speaker?.isSpeaking == true || appSpeaker?.isSpeaking == true || SystemClock.elapsedRealtime() < suppressAudioUntil) {
                         if (!discarding) decoder.reset()
                         discarding = true
                         continue
@@ -176,19 +185,23 @@ class BackgroundWake : Service() {
         } }
     }
     private fun heard(words: String) {
-        if (speaker?.isSpeaking == true) return
+        if (speaker?.isSpeaking == true || appSpeaker?.isSpeaking == true) return
         val now = SystemClock.elapsedRealtime()
         val tail = WakeCommands.afterWake(words,phrase)
+        val ambient = if (tail == null && now > triggeredUntil && directEnabled())
+            WakeCommands.directCommand(words) else null
         val command = when {
             tail != null -> tail
             now <= triggeredUntil -> words
+            ambient != null -> ambient
             now <= followUntil && ScreenCommands.followUp(WakeCommands.normalizeSpeech(words,phrase)) -> words
             else -> return
         }
         triggeredUntil = if (command.isBlank()) now + 10000 else 0
         val locked = (getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
         if (locked) { triggeredUntil = 0; followUntil = 0; update("Unlock your phone to give a command."); return }
-        if(tail != null) NeonBubble.wake()
+        if (directEnabled() && command.isBlank()) { triggeredUntil = 0; return }
+        if (tail != null || ambient != null || directEnabled()) NeonBubble.wake()
         if(command.isBlank() && NeonBubble.hasWakePanel) {
             update("Listening for your command…")
             handler.removeCallbacks(questionTimeout)
@@ -197,7 +210,7 @@ class BackgroundWake : Service() {
         }
         if(command.isNotBlank()) NeonBubble.received()
         val normalized = WakeCommands.normalizeSpeech(command,phrase)
-        followUntil = if (normalized.startsWith("open ",true) || ScreenCommands.handles(normalized)) now + 15000 else 0
+        followUntil = if (ambient == null && (normalized.startsWith("open ",true) || ScreenCommands.handles(normalized))) now + 15000 else 0
         if (normalized.isNotBlank()) {
             val screenAction = ScreenCommands.handles(normalized) && foregroundCommand == null
             val reply = runCatching {
@@ -213,11 +226,11 @@ class BackgroundWake : Service() {
                 return
             }
         }
-        if (normalized.isNotBlank()) update("Listening for “$phrase”")
+        if (normalized.isNotBlank()) update(readyStatus())
         if (foregroundCommand?.invoke(normalized) == true) return
         val ticket = UUID.randomUUID().toString()
         pending = ticket to normalized; expires = now + 60000
-        update(if (normalized.isEmpty()) "Wake phrase heard. Tap to open AITRONICS." else "Command ready. Tap to continue in AITRONICS.",ticket)
+        update(if (normalized.isEmpty()) "Wake phrase heard. Tap to open AITRONICS." else if (normalized == "open camera") "Tap to open camera. For hands-free launch, set AITRONICS as default assistant." else "Command ready. Tap to continue in AITRONICS.",ticket)
         SystemAssistant.active?.let { assistant -> runCatching {
             assistant.showSession(Bundle().apply { putString("wakeTicket",ticket) },0)
         } }

@@ -87,3 +87,7 @@ The pinned model download keeps a private partial file across network loss or pa
 ## Camera and Instagram voice workflow
 
 “Open camera, click a photo, upload it on Insta” starts a visible camera countdown. AITRONICS captures into its private cache, previews the image, and hands it to the Instagram composer after Continue to Instagram. Only Instagram receives a read-only URI grant. Instagram handles the final post. Interrupted captures require a fresh command. A single close match to an installed app name invites confirmation. Tests use an emulator camera and an environment without Instagram; live posting needs a signed-in phone.
+
+## Direct hands-free commands
+
+Hands-free setup enables listening for complete supported commands such as “open camera” without a wake word. Settings can switch back to wake-phrase mode. Direct mode hides the idle orb and displays a transient overlay for an action. The existing offline microphone foreground service retains its Stop notification. General conversation, messaging and photo sharing do not enter the ambient command route. Device lock prevents execution. The default-assistant session handles background launch, with a notification fallback. Nearby speakers can issue commands. Acoustic pickup, overnight battery draw and uninterrupted Samsung service lifetime require physical-device measurements.

@@ -67,7 +67,15 @@ class NeonOrb(context: Context) : View(context) {
 
 object NeonBubble {
     var enabled by mutableStateOf(true); private set
-    var pinned by mutableStateOf(true); private set
+    var directMode by mutableStateOf(false); private set
+    private var pinPreference by mutableStateOf(true)
+    val pinned: Boolean get() = pinPreference && !directMode
+    fun setDirect(c: Context, value: Boolean) {
+        directMode = value
+        BackgroundWake.prefs(c).edit().putBoolean("directCommands", value).apply()
+        BackgroundWake.modeChanged()
+        refresh()
+    }
     var awake by mutableStateOf(false); private set
     private var inApp = false
     private var context: Context? = null
@@ -90,11 +98,12 @@ object NeonBubble {
     }
     fun load(c: Context) {
         enabled=BackgroundWake.prefs(c).getBoolean("neonBubble",true)
-        pinned=BackgroundWake.prefs(c).getBoolean("pinNeonBubble",true)
+        directMode=BackgroundWake.prefs(c).getBoolean("directCommands",false)
+        pinPreference=BackgroundWake.prefs(c).getBoolean("pinNeonBubble",true)
     }
     fun configure(c: Context,show: Boolean,pin: Boolean) {
-        enabled=show; pinned=pin
-        BackgroundWake.prefs(c).edit().putBoolean("neonBubble",show).putBoolean("pinNeonBubble",pin).apply()
+        enabled=show; if (!directMode) pinPreference=pin
+        BackgroundWake.prefs(c).edit().putBoolean("neonBubble",show).putBoolean("pinNeonBubble",pinPreference).apply()
         if(!show) { handler.removeCallbacks(settle); awake=false; measuring=false; voiceLevel=0f }
         refresh()
     }

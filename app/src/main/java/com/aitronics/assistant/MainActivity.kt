@@ -124,9 +124,10 @@ class MainActivity : ComponentActivity() {
     }
     private fun backgroundWake() {
         if (BackgroundWake.enabled(this)) { BackgroundWake.enable(this,false); stopService(Intent(this,BackgroundWake::class.java)); return }
-        android.app.AlertDialog.Builder(this).setTitle("Set up hands-free listening")
-            .setMessage("After this one-time setup, AITRONICS automatically listens for “$wakePhrase” when opened or activated as your default assistant. Audio stays on this phone. Continuous listening uses battery. Stop from the notification to turn automatic listening off.")
+        android.app.AlertDialog.Builder(this).setTitle("Listen for direct commands?")
+            .setMessage("Say “open camera” without a wake word. While enabled, the microphone listens on this phone and nearby voices can trigger supported commands. The neon appears during an action. For hands-free opening from Home, select AITRONICS as your default assistant in Settings. Stop listening from the notification.")
             .setNegativeButton("Cancel",null).setPositiveButton("Enable hands-free") { _,_ ->
+                NeonBubble.setDirect(this, true)
                 val perms = mutableListOf(android.Manifest.permission.RECORD_AUDIO)
                 if (android.os.Build.VERSION.SDK_INT >= 33) perms.add(android.Manifest.permission.POST_NOTIFICATIONS)
                 backgroundPermissions.launch(perms.toTypedArray())
@@ -408,6 +409,7 @@ class MainActivity : ComponentActivity() {
         runCatching { val a = JSONArray(getPreferences(MODE_PRIVATE).getString("history","[]")); for(i in 0 until a.length()) { val m=a.getJSONObject(i); messages.add(m.getString("role") to m.getString("text")) } }
         mode = getPreferences(MODE_PRIVATE).getString("mode","Auto") ?: "Auto"
         tts = TextToSpeech(this) { speechReady = it == TextToSpeech.SUCCESS }
+        BackgroundWake.appSpeaker = tts
         setContent {
             LaunchedEffect(LocalModel.completion) {
                 if(seenCompletion!=LocalModel.completion) {
@@ -470,6 +472,10 @@ class MainActivity : ComponentActivity() {
                     var error by remember { mutableStateOf(false) }
                     AlertDialog(onDismissRequest={settings=false},title={Text("Assistant settings")},text={
                         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Text("Commands without wake word", Modifier.weight(1f))
+                                Switch(checked=NeonBubble.directMode,onCheckedChange={ NeonBubble.setDirect(this@MainActivity,it) })
+                            }
                             BubbleOptions(overlayAllowed,{show,pin -> NeonBubble.configure(this@MainActivity,show,pin)}) {
                                 val action=android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION
                                 if(!launch(Intent(action,Uri.parse("package:"+packageName)))) launch(Intent(action))
@@ -515,6 +521,6 @@ class MainActivity : ComponentActivity() {
         state.putInt("seenCompletion",seenCompletion)
     }
     override fun onStop() { localVoice.stop(); listening=false; super.onStop() }
-    override fun onDestroy() { generation?.cancel(); generation=null; tts?.shutdown(); super.onDestroy() }
+    override fun onDestroy() { if (BackgroundWake.appSpeaker === tts) BackgroundWake.appSpeaker=null; generation?.cancel(); generation=null; tts?.shutdown(); super.onDestroy() }
 }
 

@@ -55,7 +55,7 @@ jobs:
           disk-size: 6144M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
           disable-animations: true
-          script: gradle :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.aitronics.assistant.AssistantTest#bundledSpeechModelRoutesAudio,com.aitronics.assistant.AssistantTest#unavailableAppsAndDeniedAccessibilityHaveVisibleReplies,com.aitronics.assistant.AssistantTest#openCameraReachesAnInstalledCameraOrExplainsItsAbsence,com.aitronics.assistant.AssistantTest#photoPlanCapturesPreviewsAndCancels"
+          script: gradle :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.aitronics.assistant.AssistantTest#bundledSpeechModelRoutesAudio,com.aitronics.assistant.AssistantTest#unavailableAppsAndDeniedAccessibilityHaveVisibleReplies,com.aitronics.assistant.AssistantTest#openCameraReachesAnInstalledCameraOrExplainsItsAbsence,com.aitronics.assistant.AssistantTest#photoPlanCapturesPreviewsAndCancels,com.aitronics.assistant.AssistantTest#directCameraFromHomeWithActionOnlyBubble"
       - name: Save tested home screen
         uses: actions/upload-artifact@v4
         with:

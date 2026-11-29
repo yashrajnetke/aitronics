@@ -74,6 +74,57 @@ class AssistantTest {
         org.junit.Assert.assertNull(WakeCommands.afterWake("open camera","hey aitronics"))
     }
 
+    @Test fun directCommandsRequireAnEntireSupportedInstruction() {
+        org.junit.Assert.assertEquals("open camera", WakeCommands.directCommand("Please open camera."))
+        for (speech in listOf("do not open camera", "she said open camera", "send message", "open camera and post to Instagram", "read screen", "confirm send")) {
+            org.junit.Assert.assertNull(speech, WakeCommands.directCommand(speech))
+        }
+    }
+
+    @Test fun directCameraFromHomeWithActionOnlyBubble() {
+        val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+        val app = inst.targetContext
+        fun shell(line: String): String = android.os.ParcelFileDescriptor.AutoCloseInputStream(
+            inst.uiAutomation.executeShellCommand(line)).bufferedReader().use { it.readText() }
+        val manager = app.getSystemService(android.app.role.RoleManager::class.java)
+        val role = android.app.role.RoleManager.ROLE_ASSISTANT
+        val original = shell("settings get secure voice_interaction_service").trim().substringBefore('/')
+        val directBefore = BackgroundWake.prefs(app).getBoolean("directCommands", false)
+        try {
+            shell("cmd role add-role-holder android.app.role.ASSISTANT " + app.packageName)
+            ui.waitUntil(15000) { manager.isRoleHeld(role) && SystemAssistant.active != null }
+            inst.uiAutomation.grantRuntimePermission(app.packageName, android.Manifest.permission.RECORD_AUDIO)
+            inst.uiAutomation.grantRuntimePermission(app.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
+            shell("appops set " + app.packageName + " SYSTEM_ALERT_WINDOW allow")
+            ui.runOnIdle {
+                NeonBubble.setDirect(app,true)
+                BackgroundWake.enable(app,true)
+                BackgroundWake.resumeIfEnabled(ui.activity)
+            }
+            ui.waitUntil(90000) { BackgroundWake.status == "Listening for direct commands" }
+            shell("input keyevent KEYCODE_HOME")
+            ui.waitUntil(10000) { BackgroundWake.foregroundCommand == null }
+            org.junit.Assert.assertFalse(NeonBubble.overOtherApps)
+            inst.runOnMainSync { BackgroundWake.finalTranscript("we should open camera tomorrow") }
+            org.junit.Assert.assertFalse(NeonBubble.awake)
+            val packages = app.packageManager.queryIntentActivities(android.content.Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA),0)
+                .map { it.activityInfo.packageName }.toSet()
+            org.junit.Assert.assertTrue("Test image needs a camera handler",packages.isNotEmpty())
+            inst.runOnMainSync { BackgroundWake.finalTranscript("open camera") }
+            org.junit.Assert.assertTrue(NeonBubble.awake)
+            ui.waitUntil(15000) { inst.uiAutomation.rootInActiveWindow?.packageName?.toString() in packages }
+            ui.waitUntil(8000) { !NeonBubble.awake && !NeonBubble.overOtherApps }
+        } finally {
+            inst.runOnMainSync { NeonBubble.setDirect(app,directBefore); BackgroundWake.enable(app,false); app.stopService(android.content.Intent(app, BackgroundWake::class.java)) }
+            shell("input keyevent KEYCODE_BACK")
+            if (original != app.packageName) {
+                shell("cmd role remove-role-holder android.app.role.ASSISTANT " + app.packageName)
+                if (original.matches(Regex("[a-zA-Z0-9_]+(?:[.][a-zA-Z0-9_]+)+")))
+                    shell("cmd role add-role-holder android.app.role.ASSISTANT $original")
+            }
+        }
+    }
+
     @Test fun wakeContinuesAfterHomeAndStopsOnRequest() {
         val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
         val app = inst.targetContext
