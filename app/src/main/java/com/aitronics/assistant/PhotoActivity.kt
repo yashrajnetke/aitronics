@@ -44,6 +44,11 @@ class PhotoActivity : ComponentActivity() {
         file = File(directory,name)
         handedOff = state?.getBoolean("handedOff") ?: false
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(20,20,20,20) }
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(body) { v, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            v.setPadding(20 + bars.left, 20 + bars.top, 20 + bars.right, 20 + bars.bottom)
+            insets
+        }
         status = TextView(this).apply { textSize=20f; text="Preparing camera…" }
         frame = FrameLayout(this)
         share = Button(this).apply {
@@ -114,7 +119,13 @@ class PhotoActivity : ComponentActivity() {
         if(bounds.outWidth<=0 || bounds.outHeight<=0) { fail("The camera returned an unreadable photo."); return }
         var sample=1
         while (maxOf(bounds.outWidth,bounds.outHeight)/sample>1280) sample*=2
-        val bitmap=BitmapFactory.decodeFile(file.path,BitmapFactory.Options().apply { inSampleSize=sample })
+        val bitmap = if (android.os.Build.VERSION.SDK_INT >= 28) {
+            runCatching {
+                android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(file)) { decoder, _, _ ->
+                    decoder.setTargetSampleSize(sample)
+                }
+            }.getOrNull()
+        } else BitmapFactory.decodeFile(file.path,BitmapFactory.Options().apply { inSampleSize=sample })
         if(bitmap==null) { fail("Could not preview the photo."); return }
         reviewed=true
         frame.removeAllViews()
@@ -125,9 +136,7 @@ class PhotoActivity : ComponentActivity() {
     private fun sharePhoto() {
         if (!reviewed || handedOff) return
         val uri=FileProvider.getUriForFile(this,"$packageName.photos",file)
-        val intent=Intent(Intent.ACTION_SEND).setType("image/jpeg").setPackage("com.instagram.android")
-            .putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        intent.clipData=ClipData.newRawUri("Photo",uri)
+        val intent=instagramIntent(uri)
         try {
             startActivity(intent)
             handedOff=true
@@ -135,6 +144,13 @@ class PhotoActivity : ComponentActivity() {
             finish()
         } catch (_: android.content.ActivityNotFoundException) { status.text="Instagram is unavailable. Install it or cancel." }
         catch (_: SecurityException) { status.text="Android could not share this photo with Instagram." }
+    }
+
+    companion object {
+        internal fun instagramIntent(uri: android.net.Uri): Intent =
+            Intent(Intent.ACTION_SEND).setType("image/jpeg").setPackage("com.instagram.android")
+                .putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                .apply { clipData=ClipData.newRawUri("Photo",uri) }
     }
 
     override fun onSaveInstanceState(out: Bundle) {

@@ -252,6 +252,23 @@ class AssistantTest {
         org.junit.Assert.assertFalse(SpokenMatch.near("mail", setOf("dial")))
     }
 
+    @Test fun instagramHandoffGrantsOnlyReadAccessToTheReviewedPhoto() {
+        val app = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val dir = java.io.File(app.cacheDir, "instagram-photos").apply { mkdirs() }
+        val file = java.io.File.createTempFile("review", ".jpg", dir)
+        try {
+            val uri = androidx.core.content.FileProvider.getUriForFile(app, app.packageName + ".photos", file)
+            val intent = PhotoActivity.instagramIntent(uri)
+            org.junit.Assert.assertEquals("content", uri.scheme)
+            org.junit.Assert.assertEquals("com.instagram.android", intent.`package`)
+            org.junit.Assert.assertEquals(android.content.Intent.ACTION_SEND, intent.action)
+            org.junit.Assert.assertEquals("image/jpeg", intent.type)
+            org.junit.Assert.assertEquals(uri, intent.clipData?.getItemAt(0)?.uri)
+            org.junit.Assert.assertEquals(uri, intent.getParcelableExtra<android.net.Uri>(android.content.Intent.EXTRA_STREAM))
+            org.junit.Assert.assertEquals(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION, intent.flags)
+        } finally { file.delete() }
+    }
+
     @Test fun photoPlanCapturesPreviewsAndCancels() {
         val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
         val target = inst.targetContext
