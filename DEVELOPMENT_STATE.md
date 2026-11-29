@@ -2,6 +2,12 @@
 
 ## Current verified checkpoint
 
+[AITRONICS 0.14, build 53](https://github.com/yashrajnetke3/aitronics/actions/runs/46229825057) passed at fbd3eb149630e1709bafbc575516950286e85cad. Android 15 completed 27 tests and Android 16 completed four targeted tests. Both exercised real emulator-camera capture, JPEG preview, unavailable Instagram, cancellation, and replay of a synthesized compound command through the bundled speech model. The targeted share intent and read-only content grant were verified on Android 15. A signed-in Instagram composer, actual posting and live Samsung microphone pickup still need physical-device testing. Posting completes in Instagram under the user's control.
+
+APK SHA-256: f48b087f8d011021b61fe8e9dc5b369eb24cc18fb17981fd33484d973c2e0ab5. Size 147833849 bytes. Debug signer SHA-256: dd3dc7c37dc87db86f139c28af8616865f811980527883ffede85c8d0f1a7a66. The certificate differs from build 48.
+
+## Previous verified checkpoint
+
 [AITRONICS 0.13, build 48](https://github.com/yashrajnetke3/aitronics/actions/runs/46175782180) passed at c61faa94da10232bc630fcd633725e0fc9909acc. Android 15 completed 24 tests and Android 16 completed three targeted tests. Build 47 lost its emulator during the wake test. Build 48 completed the full Android 15 run including that test.
 
 APK SHA-256: d9b1ac51fde0d05ff9a3bf81301b656b3abcddf4622e90478d83198ef45f8877. Size 145755361 bytes. Debug signer SHA-256: 76441030229b057cd4eaf3bd6bdb4fdb0705e5a3d3213b3beb3c8eebce824932. Its certificate differs from the 0.12 test build.
