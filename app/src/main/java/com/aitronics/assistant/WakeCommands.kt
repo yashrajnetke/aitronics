@@ -6,7 +6,7 @@ import android.hardware.camera2.CameraManager
 import android.media.AudioManager
 
 object WakeCommands {
-    private val names = listOf("aitronics", "electronics", "i tronics", "a tronics", "eye tronics", "i tronix", "eye tronix", "i tron ics", "a tron ics", "i tronic", "i tron x", "draw next", "i try next", "trunks", "tronox", "eye tronics")
+    private val names = listOf("aitronics", "electronics", "i tronics", "a tronics", "eye tronics", "i tronix", "eye tronix", "i tron ics", "a tron ics", "i tronic", "i tron x", "draw next", "i try next", "trunks", "tronox", "they tronox", "eye tronics")
     fun afterWake(text: String, phrase: String): String? {
         val prefixes = mutableListOf(phrase.trim())
         if (phrase.equals("hey aitronics", true)) {

@@ -231,6 +231,9 @@ class BackgroundWake : Service() {
         val ticket = UUID.randomUUID().toString()
         pending = ticket to normalized; expires = now + 60000
         update(if (normalized.isEmpty()) "Wake phrase heard. Tap to open AITRONICS." else if (normalized == "open camera") "Tap to open camera. For hands-free launch, set AITRONICS as default assistant." else "Command ready. Tap to continue in AITRONICS.",ticket)
+        // A user-selected, system-bound voice assistant can dispatch the stock camera
+        // directly. Keep the one-shot notification ticket if the device declines it.
+        if (normalized == "open camera" && SystemAssistant.active?.openCamera() == true) return
         SystemAssistant.active?.let { assistant -> runCatching {
             assistant.showSession(Bundle().apply { putString("wakeTicket",ticket) },0)
         } }

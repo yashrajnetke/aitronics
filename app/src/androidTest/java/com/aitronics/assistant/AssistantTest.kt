@@ -112,7 +112,19 @@ class AssistantTest {
             org.junit.Assert.assertTrue("Test image needs a camera handler",packages.isNotEmpty())
             inst.runOnMainSync { BackgroundWake.finalTranscript("open camera") }
             org.junit.Assert.assertTrue(NeonBubble.awake)
-            ui.waitUntil(15000) { inst.uiAutomation.rootInActiveWindow?.packageName?.toString() in packages }
+            try {
+                ui.waitUntil(15000) {
+                    val visible = inst.uiAutomation.rootInActiveWindow?.packageName?.toString()
+                    visible in packages || shell("dumpsys activity activities").lineSequence()
+                        .filter { it.contains("topResumedActivity=") || it.contains("mResumedActivity:") }
+                        .any { line -> packages.any { pkg -> line.contains(" $pkg/") } }
+                }
+            } catch (e: Throwable) {
+                val state = shell("dumpsys activity activities").lineSequence().filter { it.contains("ResumedActivity") }.take(4).toList()
+                val launches = shell("logcat -d -t 1800 -s ActivityTaskManager").lineSequence()
+                    .filter { it.contains("START") || it.contains("Background activity") }.toList().takeLast(8)
+                throw AssertionError("Camera not reached. Candidates=$packages, resumed=$state, status=${BackgroundWake.status}, launches=$launches", e)
+            }
             ui.waitUntil(8000) { !NeonBubble.awake && !NeonBubble.overOtherApps }
         } finally {
             inst.runOnMainSync { NeonBubble.setDirect(app,directBefore); BackgroundWake.enable(app,false); app.stopService(android.content.Intent(app, BackgroundWake::class.java)) }

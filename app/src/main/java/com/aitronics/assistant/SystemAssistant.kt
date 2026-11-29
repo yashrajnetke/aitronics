@@ -7,6 +7,13 @@ import android.service.voice.*
 
 class SystemAssistant : VoiceInteractionService() {
     companion object { var active: SystemAssistant? = null; private set }
+    internal fun openCamera(): Boolean {
+        val lock = getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+        if (lock.isDeviceLocked || active !== this) return false
+        val intent = Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return runCatching { startActivity(intent); true }.getOrDefault(false)
+    }
     override fun onReady() { super.onReady(); active = this; BackgroundWake.resumeIfEnabled(this) }
     override fun onShutdown() { if (active === this) active = null; super.onShutdown() }
 }
