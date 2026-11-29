@@ -120,14 +120,16 @@ class MainActivity : ComponentActivity() {
             localVoice.stop(); listening = false
             BackgroundWake.enable(this,true)
             BackgroundWake.resumeIfEnabled(this)
+            if (NeonBubble.directMode && SystemAssistant.active == null) selectAssistant()
         } else answer("Background wake needs microphone access and a visible notification with a Stop button.")
     }
     private fun backgroundWake() {
         if (BackgroundWake.enabled(this)) { BackgroundWake.enable(this,false); stopService(Intent(this,BackgroundWake::class.java)); return }
-        android.app.AlertDialog.Builder(this).setTitle("Listen for direct commands?")
-            .setMessage("Say “open camera” without a wake word. While enabled, the microphone listens on this phone and nearby voices can trigger supported commands. The neon appears during an action. For hands-free opening from Home, select AITRONICS as your default assistant in Settings. Stop listening from the notification.")
+        val direct = BackgroundWake.prefs(this).getBoolean("directCommands",true)
+        android.app.AlertDialog.Builder(this).setTitle("Set up hands-free listening")
+            .setMessage(if (!direct) "Say “$wakePhrase” before a command. Listening uses the microphone on this phone. Stop from the notification." else "Say “open camera” without a wake word. While enabled, the microphone listens on this phone and nearby voices can trigger supported commands. The neon appears during an action. For hands-free opening from Home, choose AITRONICS when Android asks for your default assistant. Stop listening from the notification.")
             .setNegativeButton("Cancel",null).setPositiveButton("Enable hands-free") { _,_ ->
-                NeonBubble.setDirect(this, true)
+                NeonBubble.setDirect(this, direct)
                 val perms = mutableListOf(android.Manifest.permission.RECORD_AUDIO)
                 if (android.os.Build.VERSION.SDK_INT >= 33) perms.add(android.Manifest.permission.POST_NOTIFICATIONS)
                 backgroundPermissions.launch(perms.toTypedArray())
@@ -474,7 +476,11 @@ class MainActivity : ComponentActivity() {
                         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 Text("Commands without wake word", Modifier.weight(1f))
-                                Switch(checked=NeonBubble.directMode,onCheckedChange={ NeonBubble.setDirect(this@MainActivity,it) })
+                                Switch(checked=NeonBubble.directMode,onCheckedChange={
+                                    NeonBubble.setDirect(this@MainActivity,it)
+                                    if (it && !BackgroundWake.enabled(this@MainActivity)) { settings=false; backgroundWake() }
+                                    else if (it && SystemAssistant.active==null) selectAssistant()
+                                })
                             }
                             BubbleOptions(overlayAllowed,{show,pin -> NeonBubble.configure(this@MainActivity,show,pin)}) {
                                 val action=android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION

@@ -217,6 +217,8 @@ class AssistantTest {
                     val heard = recognize(name)
                     org.junit.Assert.assertEquals("$name decoded as $heard", expected, WakeCommands.normalizeSpeech(heard, phrase))
                 }
+                val directSpeech = recognize("direct-camera")
+                org.junit.Assert.assertEquals("Bare camera instruction decoded as $directSpeech", "open camera", WakeCommands.directCommand(directSpeech))
                 val photoSpeech = recognize("photo-plan")
                 val photoWords = WakeCommands.normalizeSpeech(photoSpeech, phrase)
                 org.junit.Assert.assertTrue("Photo workflow decoded as $photoSpeech", PhotoCommand.matches(photoWords))
