@@ -158,16 +158,23 @@ class BackgroundWake : Service() {
             check(checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
             val minimum = AudioRecord.getMinBufferSize(16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT)
             require(minimum > 0)
-            val mic = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION,16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,maxOf(minimum,8192))
-            try {
-                check(mic.state == AudioRecord.STATE_INITIALIZED)
-                mic.startRecording()
-                check(mic.recordingState == AudioRecord.RECORDSTATE_RECORDING)
-                handler.post { if (live) { listener=this; update(readyStatus()); NeonBubble.attach(this) } }
+            var failures = 0
+            while (live && failures < 3) {
+                var mic: AudioRecord? = null
+                try {
+                    check(checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+                    val source = if (failures == 0) MediaRecorder.AudioSource.VOICE_RECOGNITION else MediaRecorder.AudioSource.MIC
+                    val recording = AudioRecord(source,16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,maxOf(minimum,8192))
+                    mic = recording
+                    check(recording.state == AudioRecord.STATE_INITIALIZED)
+                    recording.startRecording()
+                    check(recording.recordingState == AudioRecord.RECORDSTATE_RECORDING)
+                    decoder.reset()
+                    handler.post { if (live) { listener=this; update(readyStatus()); NeonBubble.attach(this) } }
                 val samples = ShortArray(1600)
                 var discarding = false
                 while(live) {
-                    val count = mic.read(samples,0,samples.size)
+                    val count = recording.read(samples,0,samples.size)
                     check(count > 0)
                     if (speaker?.isSpeaking == true || appSpeaker?.isSpeaking == true || SystemClock.elapsedRealtime() < suppressAudioUntil) {
                         if (!discarding) decoder.reset()
@@ -181,7 +188,15 @@ class BackgroundWake : Service() {
                         if (words.isNotBlank()) handler.post { if (live) finalTranscript(words) }
                     }
                 }
-            } finally { runCatching { mic.stop() }; mic.release() }
+                } catch (_: RuntimeException) {
+                    failures++
+                    handler.post { if (live) { listener=null; triggeredUntil=0; followUntil=0; update("Microphone interrupted. Recovery attempt $failures of 3.") } }
+                } finally {
+                    mic?.let { recorder -> runCatching { recorder.stop() }; recorder.release() }
+                }
+                if (live && failures < 3) Thread.sleep(500L * failures)
+            }
+            if (live) fail("Microphone recovery exhausted. Check microphone privacy and other recording apps, then restart listening.")
         } }
     }
     private fun heard(words: String) {
