@@ -77,3 +77,7 @@ Auto mode checks for an active internet-capable network before selecting the clo
 ## Offline model transfer
 
 The pinned model download keeps a private partial file across network loss or pause. A compatible server resumes at the saved offset. A full HTTP 200 response restarts safely. Length and SHA-256 of the entire file are checked before activation. Cancel removes the partial. Tests cover short reads, invalid ranges, resume, server restart and corrupt data. Import and existing installed model selection stay independent.
+
+## Camera and Instagram voice workflow
+
+“Open camera, click a photo, upload it on Insta” starts a visible camera countdown. AITRONICS captures into its private cache, previews the image, and hands it to the Instagram composer after Continue to Instagram. Only Instagram receives a read-only URI grant. Instagram handles the final post. Interrupted captures require a fresh command. A single close match to an installed app name invites confirmation. Tests use an emulator camera and an environment without Instagram; live posting needs a signed-in phone.

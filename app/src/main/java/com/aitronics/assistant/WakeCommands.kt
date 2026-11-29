@@ -15,6 +15,12 @@ object WakeCommands {
         }
         if (phrase.equals("hey aitronics",true) || phrase.equals("hey",true)) prefixes += listOf("hey","hay")
         val words = text.trim().trimEnd('.', '!', '?')
+        if (phrase.equals("hey aitronics", true)) {
+            val first = Regex("""^(?:hey|hay)\s+([a-z]+)(?=[ ,]|$)""", RegexOption.IGNORE_CASE).find(words)
+            if (first != null && SpokenMatch.near(first.groupValues[1].lowercase(), setOf("aitronics"))) {
+                return words.drop(first.value.length).trimStart(' ', ',')
+            }
+        }
         for (prefix in prefixes.filter { it.isNotEmpty() }.sortedByDescending { it.length }) {
             if (words.equals(prefix,true)) return ""
             if (words.startsWith(prefix,true) && words.getOrNull(prefix.length) in listOf(' ',',')) return words.drop(prefix.length).trimStart(' ', ',')

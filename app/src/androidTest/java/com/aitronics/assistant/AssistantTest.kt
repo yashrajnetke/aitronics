@@ -241,6 +241,38 @@ class AssistantTest {
         org.junit.Assert.assertEquals(1,layouts.single().lineCount)
     }
 
+    @Test fun photoPlanAcceptsClosePronunciationsOnlyInOrder() {
+        val text = WakeCommands.normalizeSpeech("hey aitronixs open camra clik photo uplode on insta", "hey aitronics")
+        org.junit.Assert.assertTrue(PhotoCommand.matches(text))
+        org.junit.Assert.assertTrue(PhotoCommand.matches("Open camera, click a photo and upload it on Insta"))
+        org.junit.Assert.assertTrue(PhotoCommand.matches("take a picture then share it to Instagram"))
+        for (unsafe in listOf("don't click a photo and post to insta", "close camera click photo upload on insta", "upload photo then open camera", "click photo and post on Instagram without review", "open camera")) {
+            org.junit.Assert.assertFalse(unsafe, PhotoCommand.matches(unsafe))
+        }
+        org.junit.Assert.assertFalse(SpokenMatch.near("mail", setOf("dial")))
+    }
+
+    @Test fun photoPlanCapturesPreviewsAndCancels() {
+        val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+        val target = inst.targetContext
+        inst.uiAutomation.grantRuntimePermission(target.packageName, android.Manifest.permission.CAMERA)
+        val dir = java.io.File(target.cacheDir, "instagram-photos")
+        val before = dir.listFiles().orEmpty().map { it.name }.toSet()
+        send("open camera click photo upload on insta")
+        fun button(label: String) = inst.uiAutomation.rootInActiveWindow?.findAccessibilityNodeInfosByText(label)?.firstOrNull()
+        ui.waitUntil(30000) { button("Continue to Instagram") != null }
+        val captured = dir.listFiles().orEmpty().single { it.name !in before }
+        org.junit.Assert.assertTrue(captured.length() > 0)
+        val image = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(captured.path, image)
+        org.junit.Assert.assertTrue(image.outWidth > 0 && image.outHeight > 0)
+        button("Continue to Instagram")!!.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+        ui.waitUntil(5000) { button("Instagram is unavailable") != null }
+        button("Cancel")!!.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+        waitForReply("Photo workflow closed.")
+        ui.waitUntil(5000) { !captured.exists() }
+    }
+
     @Test fun localContextEvictsOldTurnsAndPreservesTheCurrentQuestion() {
         val history = LocalConversation()
         for (i in 1..6) history.remember("question$i", "answer$i")

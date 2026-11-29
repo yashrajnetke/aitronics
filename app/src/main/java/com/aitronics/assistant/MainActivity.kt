@@ -49,6 +49,9 @@ class MainActivity : ComponentActivity() {
     private val messages = mutableStateListOf<Pair<String,String>>()
     private var tts: TextToSpeech? = null
     private var speechReady = false
+    private val photoFlow = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        answer(if (result.resultCode == RESULT_OK) "Photo handed to Instagram. Finish posting in Instagram." else "Photo workflow closed.")
+    }
     private val bomPicker = BomPicker(this, ::answer)
     private val memoryExport = MemoryExport(this, ::answer)
     private val voice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -281,10 +284,11 @@ class MainActivity : ComponentActivity() {
         input = ""
         val privateCommand = ScreenCommands.handles(q) || q.equals("read screen", true) || q.startsWith("message ",true)
         messages.add("user" to when { privateCommand -> "Device command"; q.startsWith("remember ",true) -> "Save personal memory"; MemoryReview.handles(q) -> "Manage personal memory"; else -> q })
+        if (PhotoCommand.matches(q)) { photoFlow.launch(Intent(this, PhotoActivity::class.java)); return }
         runCatching { deviceCommand(q) }.getOrElse { "Device action unavailable or permission denied." }?.let { answer(it); return }
         val lower = q.lowercase()
         if (lower == "help") {
-            answer("Try Hey, open WhatsApp; open chat with Sam; write message I am on my way; read draft; send message; confirm send; scroll down; close camera; battery level, volume up, read screen, scroll down, dial 12345, message 12345, summarize notifications, remember my shift starts at nine, recall memory, export memory 3, analyze BOM, or remind me in 10 minutes to check the line.")
+            answer("Try open camera, click a photo and upload it to Instagram; open WhatsApp; open chat with Sam; write message I am on my way; read draft; send message; confirm send; scroll down; close camera; battery level, volume up, read screen, scroll down, dial 12345, message 12345, summarize notifications, remember my shift starts at nine, recall memory, export memory 3, analyze BOM, or remind me in 10 minutes to check the line.")
             return
         }
         if (lower.startsWith("remember ")) { memory { it.add(Memory(note=q.substringAfter(' ').take(4000))); "Saved to local memory." }; return }
