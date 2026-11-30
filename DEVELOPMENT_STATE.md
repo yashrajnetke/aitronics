@@ -1,12 +1,17 @@
 # AITRONICS development checkpoint
 
-## 30 November 2026 — unverified source checkpoint
-
-Source HEAD inspected: 43816801a52c1b0e826934835c1d5b7eaa54a5b3. BackgroundWake now checks microphone permission per attempt, falls back from VOICE_RECOGNITION to MIC, resets the decoder, releases the recorder and bounds capture attempts to three. This is source evidence only. The connector's CI lookup is restricted to pull-request runs; push CI, new APK hash/signature and physical microphone operation remain unverified. Last documented green artifact remains 0.14 build 53 below; do not label the recovery commit as a verified release.
-
-Next independent action: add regression coverage for capture recovery and cancellation, including stale queued transcripts after recovery and Stop. Obtain push CI results and verify artifact before distribution. Physical Android 15/16 microphone and stable signing remain open. Manufacturing, EEG and cosmetics deferred.
-
 ## Current verified checkpoint
+
+## Verified hands-free camera checkpoint — 30 November 2026
+
+Build 59 passed at commit 0cc43d32f1c1b5ccb130a86890de322aba1b870b. API 35 completed 30 instrumentation tests and API 36 completed five targeted tests. The microphone recovery and direct-command path were included. In the emulator, the direct-command test selected AITRONICS as the Android assistant, started the visible microphone foreground service, returned Home, rejected conversational speech, then sent a bare “open camera” transcript and verified the camera activity appeared with the neon bubble hidden again afterward.
+
+The APK is version 0.15, version code 15, 147,850,229 bytes. SHA-256 is 2c272d44031d4d8d356490e86c171c49742ccd0c0ab44ed4156a80f669a01299. The debug certificate SHA-256 is 4867af2e8e5594bc63922f92c7c2a8e7391aa1151fa584af113007ecec7c52b8.
+
+To try without saying “Hey AITRONICS”, open the app and tap **Set up listening**. Grant microphone and notification access. Choose AITRONICS as the Android default assistant when prompted. Direct commands without a wake phrase are currently limited to open camera, flashlight, volume, and battery checks. The neon bubble appears only while handling an accepted command. The persistent microphone notification has a Stop action.
+
+Physical testing remains needed on Yashraj’s Samsung SM-M346B for microphone pickup, lock-screen behavior, background launch, idle battery use and Samsung battery-management restrictions. Android can stop background work, and a user force-stop disables listening until the app is opened again. Continuous listening requires the visible foreground notification and consumes battery. Nearby speech can issue one of the supported direct commands.
+
 
 [AITRONICS 0.14, build 53](https://github.com/yashrajnetke3/aitronics/actions/runs/46229825057) passed at fbd3eb149630e1709bafbc575516950286e85cad. Android 15 completed 27 tests and Android 16 completed four targeted tests. Both exercised real emulator-camera capture, JPEG preview, unavailable Instagram, cancellation, and replay of a synthesized compound command through the bundled speech model. The targeted share intent and read-only content grant were verified on Android 15. A signed-in Instagram composer, actual posting and live Samsung microphone pickup still need physical-device testing. Posting completes in Instagram under the user's control.
 
