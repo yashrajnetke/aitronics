@@ -1,5 +1,11 @@
 # AITRONICS development checkpoint
 
+## 30 November 2026 — unverified source checkpoint
+
+Source HEAD inspected: 43816801a52c1b0e826934835c1d5b7eaa54a5b3. BackgroundWake now checks microphone permission per attempt, falls back from VOICE_RECOGNITION to MIC, resets the decoder, releases the recorder and bounds capture attempts to three. This is source evidence only. The connector's CI lookup is restricted to pull-request runs; push CI, new APK hash/signature and physical microphone operation remain unverified. Last documented green artifact remains 0.14 build 53 below; do not label the recovery commit as a verified release.
+
+Next independent action: add regression coverage for capture recovery and cancellation, including stale queued transcripts after recovery and Stop. Obtain push CI results and verify artifact before distribution. Physical Android 15/16 microphone and stable signing remain open. Manufacturing, EEG and cosmetics deferred.
+
 ## Current verified checkpoint
 
 [AITRONICS 0.14, build 53](https://github.com/yashrajnetke3/aitronics/actions/runs/46229825057) passed at fbd3eb149630e1709bafbc575516950286e85cad. Android 15 completed 27 tests and Android 16 completed four targeted tests. Both exercised real emulator-camera capture, JPEG preview, unavailable Instagram, cancellation, and replay of a synthesized compound command through the bundled speech model. The targeted share intent and read-only content grant were verified on Android 15. A signed-in Instagram composer, actual posting and live Samsung microphone pickup still need physical-device testing. Posting completes in Instagram under the user's control.
