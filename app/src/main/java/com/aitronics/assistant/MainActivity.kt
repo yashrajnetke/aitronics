@@ -127,7 +127,7 @@ class MainActivity : ComponentActivity() {
         if (BackgroundWake.enabled(this)) { BackgroundWake.enable(this,false); stopService(Intent(this,BackgroundWake::class.java)); return }
         val direct = BackgroundWake.prefs(this).getBoolean("directCommands",true)
         android.app.AlertDialog.Builder(this).setTitle("Set up hands-free listening")
-            .setMessage(if (!direct) "Say “$wakePhrase” before a command. Listening uses the microphone on this phone. Stop from the notification." else "Say “open camera” without a wake word. While enabled, the microphone listens on this phone and nearby voices can trigger supported commands. The neon appears during an action. For hands-free opening from Home, choose AITRONICS when Android asks for your default assistant. Stop listening from the notification.")
+            .setMessage(if (!direct) "Say “$wakePhrase” before a command. Listening uses the microphone on this phone. Stop from the notification." else "Say a command or question without a wake word. Clear speech is sent to AITRONICS for its normal command or chat handling. Direct device actions stay limited to supported commands, and sensitive actions still need confirmation. Listening uses this phone's microphone; nearby voices may be heard. For hands-free opening from Home, choose AITRONICS when Android asks for your default assistant. Stop listening from the notification.")
             .setNegativeButton("Cancel",null).setPositiveButton("Enable hands-free") { _,_ ->
                 NeonBubble.setDirect(this, direct)
                 val perms = mutableListOf(android.Manifest.permission.RECORD_AUDIO)

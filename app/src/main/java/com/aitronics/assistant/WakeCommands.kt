@@ -73,6 +73,15 @@ object WakeCommands {
         }
     }
 
+    /** A clear ambient utterance may be handed to AITRONICS for its normal command/chat routing. */
+    fun ambientRequest(words: String): String? {
+        val request = words.trim().trimEnd('.', '!', '?', ',')
+        if (request.length !in 4..200) return null
+        if (request.count { it.isLetter() } < 4) return null
+        if (request.split(Regex("\\s+")).size < 2) return null
+        return request
+    }
+
     fun local(context: Context, command: String): String? {
         DeviceReadings.answer(context, command)?.let { return it }
         return when(command.lowercase()) {

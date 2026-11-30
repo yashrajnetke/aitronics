@@ -1,5 +1,9 @@
 # AITRONICS development checkpoint
 
+## Pending verification — background requests — 30 November 2026
+
+Direct listening previously discarded speech outside the exact offline command list. The current change forwards clear, multiword utterances up to 200 characters through the existing AITRONICS assistant session and MainActivity command/chat router. Exact direct actions remain allowlisted. Lock-screen rejection and existing confirmations remain in force. The setup prompt explains that ambient speech is forwarded while direct listening is enabled. Instrumentation assertions cover useful utterances and noise/length filtering. CI build and test results are pending; Samsung microphone pickup and background launch still require physical-device verification.
+
 ## Current verified checkpoint
 
 ## Verified hands-free camera checkpoint — 30 November 2026

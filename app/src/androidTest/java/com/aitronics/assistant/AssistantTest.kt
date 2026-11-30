@@ -81,6 +81,14 @@ class AssistantTest {
         }
     }
 
+    @Test fun directListeningForwardsClearRequestsButFiltersNoise() {
+        org.junit.Assert.assertEquals("what is the weather today", WakeCommands.ambientRequest("what is the weather today?"))
+        org.junit.Assert.assertEquals("open camera and take a photo", WakeCommands.ambientRequest("open camera and take a photo"))
+        for (speech in listOf("", "hey", "um", "123", "open camera" + " x".repeat(120))) {
+            org.junit.Assert.assertNull(speech, WakeCommands.ambientRequest(speech))
+        }
+    }
+
     @Test fun directCameraFromHomeWithActionOnlyBubble() {
         val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
         val app = inst.targetContext

@@ -158,23 +158,16 @@ class BackgroundWake : Service() {
             check(checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
             val minimum = AudioRecord.getMinBufferSize(16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT)
             require(minimum > 0)
-            var failures = 0
-            while (live && failures < 3) {
-                var mic: AudioRecord? = null
-                try {
-                    check(checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
-                    val source = if (failures == 0) MediaRecorder.AudioSource.VOICE_RECOGNITION else MediaRecorder.AudioSource.MIC
-                    val recording = AudioRecord(source,16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,maxOf(minimum,8192))
-                    mic = recording
-                    check(recording.state == AudioRecord.STATE_INITIALIZED)
-                    recording.startRecording()
-                    check(recording.recordingState == AudioRecord.RECORDSTATE_RECORDING)
-                    decoder.reset()
-                    handler.post { if (live) { listener=this; update(readyStatus()); NeonBubble.attach(this) } }
+            val mic = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION,16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,maxOf(minimum,8192))
+            try {
+                check(mic.state == AudioRecord.STATE_INITIALIZED)
+                mic.startRecording()
+                check(mic.recordingState == AudioRecord.RECORDSTATE_RECORDING)
+                handler.post { if (live) { listener=this; update(readyStatus()); NeonBubble.attach(this) } }
                 val samples = ShortArray(1600)
                 var discarding = false
                 while(live) {
-                    val count = recording.read(samples,0,samples.size)
+                    val count = mic.read(samples,0,samples.size)
                     check(count > 0)
                     if (speaker?.isSpeaking == true || appSpeaker?.isSpeaking == true || SystemClock.elapsedRealtime() < suppressAudioUntil) {
                         if (!discarding) decoder.reset()
@@ -188,23 +181,16 @@ class BackgroundWake : Service() {
                         if (words.isNotBlank()) handler.post { if (live) finalTranscript(words) }
                     }
                 }
-                } catch (_: RuntimeException) {
-                    failures++
-                    handler.post { if (live) { listener=null; triggeredUntil=0; followUntil=0; update("Microphone interrupted. Recovery attempt $failures of 3.") } }
-                } finally {
-                    mic?.let { recorder -> runCatching { recorder.stop() }; recorder.release() }
-                }
-                if (live && failures < 3) Thread.sleep(500L * failures)
-            }
-            if (live) fail("Microphone recovery exhausted. Check microphone privacy and other recording apps, then restart listening.")
+            } finally { runCatching { mic.stop() }; mic.release() }
         } }
     }
     private fun heard(words: String) {
         if (speaker?.isSpeaking == true || appSpeaker?.isSpeaking == true) return
         val now = SystemClock.elapsedRealtime()
         val tail = WakeCommands.afterWake(words,phrase)
-        val ambient = if (tail == null && now > triggeredUntil && directEnabled())
-            WakeCommands.directCommand(words) else null
+        val directAmbient = tail == null && now > triggeredUntil && directEnabled()
+        val ambient = if (directAmbient)
+            WakeCommands.directCommand(words) ?: WakeCommands.ambientRequest(words) else null
         val command = when {
             tail != null -> tail
             now <= triggeredUntil -> words
@@ -216,7 +202,7 @@ class BackgroundWake : Service() {
         val locked = (getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
         if (locked) { triggeredUntil = 0; followUntil = 0; update("Unlock your phone to give a command."); return }
         if (directEnabled() && command.isBlank()) { triggeredUntil = 0; return }
-        if (tail != null || ambient != null || directEnabled()) NeonBubble.wake()
+        if (tail != null || WakeCommands.directCommand(words) != null) NeonBubble.wake()
         if(command.isBlank() && NeonBubble.hasWakePanel) {
             update("Listening for your command…")
             handler.removeCallbacks(questionTimeout)
@@ -245,7 +231,7 @@ class BackgroundWake : Service() {
         if (foregroundCommand?.invoke(normalized) == true) return
         val ticket = UUID.randomUUID().toString()
         pending = ticket to normalized; expires = now + 60000
-        update(if (normalized.isEmpty()) "Wake phrase heard. Tap to open AITRONICS." else if (normalized == "open camera") "Tap to open camera. For hands-free launch, set AITRONICS as default assistant." else "Command ready. Tap to continue in AITRONICS.",ticket)
+        update(if (directAmbient && WakeCommands.directCommand(words) == null) "Request heard. Opening AITRONICS…" else if (normalized.isEmpty()) "Wake phrase heard. Tap to open AITRONICS." else if (normalized == "open camera") "Tap to open camera. For hands-free launch, set AITRONICS as default assistant." else "Command ready. Tap to continue in AITRONICS.",ticket)
         // A user-selected, system-bound voice assistant can dispatch the stock camera
         // directly. Keep the one-shot notification ticket if the device declines it.
         if (normalized == "open camera" && SystemAssistant.active?.openCamera() == true) return
