@@ -3,6 +3,7 @@ package inc.`fun`.joyride.skydive
 import com.aitronics.assistant.R
 
 import android.graphics.*
+import android.os.Build
 import android.graphics.drawable.GradientDrawable
 import android.view.*
 import android.view.WindowManager.LayoutParams.*
@@ -19,10 +20,10 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
         FLAG_NOT_FOCUSABLE or FLAG_LAYOUT_IN_SCREEN or flags, PixelFormat.TRANSLUCENT).apply {
         gravity = Gravity.TOP or Gravity.START
         setFitInsetsTypes(0)
-        layoutInDisplayCutoutMode = LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        if (Build.VERSION.SDK_INT >= 28) layoutInDisplayCutoutMode = LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
     }
-    private val topInset = wm.maximumWindowMetrics.windowInsets.getInsetsIgnoringVisibility(
-        WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()).top
+    private val topInset = ax.resources.getIdentifier("status_bar_height", "dimen", "android")
+        .takeIf { it > 0 }?.let { ax.resources.getDimensionPixelSize(it) } ?: 0
     private val banner = SkydiveAnnouncement(ax, announcementMs)
     private val ink = SkydiveInk(ax)
     private val pointer = SkydivePointer(ax)
