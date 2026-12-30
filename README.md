@@ -14,6 +14,7 @@ Start by typing **battery level**. **Open WhatsApp** launches an installed app b
 | Offline AI | Import a compatible Android MediaPipe LLM .task model in Settings and select Offline. Import, inference speed, and available memory depend on the model and device. |
 | Cloud AI | Enter your own OpenAI API key in Settings and select Online or Auto. Cloud chat requires internet and API access. |
 | History | Turn on Save history on device to retain messages between launches. Clear conversation in Settings to remove it. Saved memories have a separate deletion command. |
+| AITRONICS screen-control mode | Open **Settings → Open AITRONICS screen-control mode**. This embeds the original Joyride Android/WebRTC implementation as an optional mode. Android Accessibility and screen-capture permissions are required. Its Skydive connection requires eligible ChatGPT access (Joyride documents ChatGPT Pro in supported regions); it is not a way to obtain Skydive on ChatGPT Free. Existing AITRONICS local/offline features remain independent. |
 
 GitHub Actions builds the debug APK, runs Android lint, and exercises the chat interface on an Android emulator. To run locally, use JDK 21, Gradle 8.9 and Android SDK 35. Run `gradle :app:assembleDebug :app:lintDebug`, then `gradle :app:connectedDebugAndroidTest` with an Android device connected.
 
@@ -32,3 +33,8 @@ The bubble is on by default. While hands-free listening runs, the pinned bubble 
 Greetings, basic arithmetic and device commands work immediately. For general questions, type or speak your question, then select **Download & answer** (547 MB). AITRONICS verifies the pinned Qwen2.5 0.5B model before activating it, then answers the pending question locally. Keep the app open until setup finishes. A compatible imported model or an OpenAI key in Settings also enables chat. Voice input can use the active hands-free microphone without waiting for a wake word.
 
 In Auto or Online mode, topic questions such as “What is photosynthesis?” also offer **Look up on Wikipedia**. This sends the topic to English Wikipedia only when selected and returns the article excerpt and source URL.
+
+ 
+### Joyride source attribution
+
+The optional screen-control mode reuses source code from [fundotinc/joyride](https://github.com/fundotinc/joyride), licensed under MIT. The original license and copyright notice are retained in `third_party/joyride/LICENSE`. Joyride source is kept in the `inc.fun.joyride` package to isolate its original implementation from AITRONICS classes; the visible product name is AITRONICS.
