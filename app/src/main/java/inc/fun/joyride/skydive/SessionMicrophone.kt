@@ -2,7 +2,6 @@ package inc.`fun`.joyride.skydive
 
 import com.aitronics.assistant.R
 
-import inc.`fun`.joyride.R
 
 /** Starts with recording disabled. Connection and user actions are ordered on the main thread. */
 internal class SessionMicrophone(
