@@ -15,7 +15,7 @@ import javax.microedition.khronos.opengles.GL10;
 import static android.opengl.GLES30.*;
 import static inc.fun.joyride.art.SetupGl.*;
 import static inc.fun.joyride.art.UnwrapMotion.ease;
-import inc.fun.joyride.R;
+import com.aitronics.assistant.R;
 import inc.fun.joyride.art.SkyView.Scene;
 
 /** The GL thread owns the meshes and programs. No bitmap reads, buffer uploads or mesh creation during a drag. */
