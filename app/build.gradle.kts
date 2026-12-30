@@ -31,16 +31,16 @@ val joyrideResources = layout.buildDirectory.dir("generated/joyrideResources")
 val prepareJoyrideResources by tasks.registering {
     val cursor = joyrideResources.map { it.file("drawable-nodpi/cursor.png") }
     val guide = joyrideResources.map { it.file("raw/allow_restricted_settings.mp4") }
-    inputs.file("src/main/res/drawable-nodpi/cursor.png.b64")
-    inputs.file("src/main/res/raw/allow_restricted_settings.mp4.b64")
+    inputs.file("src/main/joyride-binary/cursor.b64")
+    inputs.file("src/main/joyride-binary/allow_restricted_settings.b64")
     outputs.files(cursor, guide)
     doLast {
         val cursorOut = cursor.get().asFile
         val guideOut = guide.get().asFile
         cursorOut.parentFile.mkdirs()
         guideOut.parentFile.mkdirs()
-        cursorOut.writeBytes(java.util.Base64.getDecoder().decode(file("src/main/res/drawable-nodpi/cursor.png.b64").readText()))
-        guideOut.writeBytes(java.util.Base64.getDecoder().decode(file("src/main/res/raw/allow_restricted_settings.mp4.b64").readText()))
+        cursorOut.writeBytes(java.util.Base64.getDecoder().decode(file("src/main/joyride-binary/cursor.b64").readText()))
+        guideOut.writeBytes(java.util.Base64.getDecoder().decode(file("src/main/joyride-binary/allow_restricted_settings.b64").readText()))
     }
 }
 android.sourceSets["main"].res.srcDir(joyrideResources)
