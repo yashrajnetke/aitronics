@@ -13,7 +13,6 @@ import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.core.graphics.withSave
 import inc.`fun`.joyride.AccessGuide
-import inc.`fun`.joyride.R
 
 /** A non-interactive example. The caption below it also describes the entire path. */
 internal class GalaxyGuideView @JvmOverloads constructor(
