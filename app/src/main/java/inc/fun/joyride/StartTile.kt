@@ -3,6 +3,7 @@ package inc.`fun`.joyride
 import com.aitronics.assistant.R
 
 import android.service.quicksettings.Tile
+import android.os.Build
 import android.service.quicksettings.TileService
 import androidx.core.service.quicksettings.TileServiceCompat
 import inc.`fun`.joyride.skydive.SkydiveForeground
@@ -25,7 +26,7 @@ class StartTile : TileService() {
     private fun showSession(active: Boolean) {
         val tile = qsTile ?: return
         tile.state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.subtitle = getString(if (active) R.string.tile_active else R.string.tile_inactive)
+        if (Build.VERSION.SDK_INT >= 29) tile.subtitle = getString(if (active) R.string.tile_active else R.string.tile_inactive)
         tile.updateTile()
     }
 
