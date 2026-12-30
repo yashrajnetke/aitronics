@@ -488,7 +488,12 @@ class MainActivity : ComponentActivity() {
                             }
                             HorizontalDivider(color=Edge)
                             TextButton(onClick={settings=false; bomPicker.open()}) { Text("Analyze BOM CSV") }
-                            TextButton(onClick={settings=false;startActivity(Intent(this@MainActivity, inc.`fun`.joyride.MainActivity::class.java))}) { Text("Open AITRONICS screen-control mode") }
+                            TextButton(onClick={
+                                settings=false
+                                if (android.os.Build.VERSION.SDK_INT < 33) {
+                                    android.widget.Toast.makeText(this@MainActivity,"Screen control requires Android 13 or newer.",android.widget.Toast.LENGTH_LONG).show()
+                                } else startActivity(Intent(this@MainActivity, inc.`fun`.joyride.MainActivity::class.java))
+                            }) { Text("Open AITRONICS screen-control mode") }
                             Text("Screen control uses Android accessibility and screen-capture permissions. ChatGPT Skydive access is subject to account eligibility.")
                             Text("Assistant mode")
                             Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
