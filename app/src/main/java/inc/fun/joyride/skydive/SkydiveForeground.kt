@@ -74,8 +74,14 @@ class SkydiveForeground : android.app.Service() {
         val note = Notification.Builder(this, "session").setSmallIcon(R.drawable.notification_cursor)
             .setContentTitle(getString(R.string.session_active)).setContentText("Tap to stop sharing and control")
             .setContentIntent(stop).setOngoing(true).build()
-        val audio = if (task.isEmpty()) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
-        startForeground(1, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or audio)
+        if (Build.VERSION.SDK_INT >= 30) {
+            val audio = if (task.isEmpty()) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
+            startForeground(1, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or audio)
+        } else if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(1, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+        } else {
+            startForeground(1, note)
+        }
         microphone = if (task.isEmpty()) SessionMicrophone(
             record = { enabled, applied -> peer?.setRecording(enabled, applied) },
             status = { if (active === this) MainActivity.update(getString(it)) }
@@ -88,7 +94,7 @@ class SkydiveForeground : android.app.Service() {
             registerReceiver(locked, IntentFilter(Intent.ACTION_SCREEN_OFF))
         }
         try {
-            screen = ax.getSystemService(WindowManager::class.java)!!.maximumWindowMetrics.bounds
+            screen = displayBounds()
             controls = SkydiveOverlays(ax, timing.getJSONObject("overlay").getLong("announcementMs"))
             gesture = SkydiveGesture(ax, screen, controls!!, timing.getJSONObject("input").getLong("skydiveHoldMs"))
             MainActivity.update(getString(R.string.connecting))
@@ -115,6 +121,13 @@ class SkydiveForeground : android.app.Service() {
         if (active === this) microphone?.mute(value)
     }
 
+    @Suppress("DEPRECATION")
+    private fun displayBounds(): Rect {
+        val point = android.graphics.Point()
+        (ax.getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealSize(point)
+        return Rect(0, 0, point.x, point.y)
+    }
+
     private fun captureSize() = SkydiveVideo.captureSize(screen.width(), screen.height())
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -124,7 +137,7 @@ class SkydiveForeground : android.app.Service() {
 
     fun observe() {
         if (active !== this) return
-        val bounds = ax.getSystemService(WindowManager::class.java)!!.maximumWindowMetrics.bounds
+        val bounds = displayBounds()
         val resized = bounds != screen
         val next = runCatching { ax.target() }.getOrNull()
         if (!resized && target == next) return
