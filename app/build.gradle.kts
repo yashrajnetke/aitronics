@@ -27,6 +27,24 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 val wakeAssets = layout.buildDirectory.dir("generated/wakeAssets")
+val joyrideResources = layout.buildDirectory.dir("generated/joyrideResources")
+val prepareJoyrideResources by tasks.registering {
+    val cursor = joyrideResources.map { it.file("drawable-nodpi/cursor.png") }
+    val guide = joyrideResources.map { it.file("raw/allow_restricted_settings.mp4") }
+    inputs.file("src/main/res/drawable-nodpi/cursor.png.b64")
+    inputs.file("src/main/res/raw/allow_restricted_settings.mp4.b64")
+    outputs.files(cursor, guide)
+    doLast {
+        val cursorOut = cursor.get().asFile
+        val guideOut = guide.get().asFile
+        cursorOut.parentFile.mkdirs()
+        guideOut.parentFile.mkdirs()
+        cursorOut.writeBytes(java.util.Base64.getDecoder().decode(file("src/main/res/drawable-nodpi/cursor.png.b64").readText()))
+        guideOut.writeBytes(java.util.Base64.getDecoder().decode(file("src/main/res/raw/allow_restricted_settings.mp4.b64").readText()))
+    }
+}
+android.sourceSets["main"].res.srcDir(joyrideResources)
+tasks.named("preBuild") { dependsOn(prepareJoyrideResources) }
 val prepareWakeModel by tasks.registering {
     val archive = wakeAssets.map { it.file("wake-en-015.zip") }
     outputs.file(archive)
@@ -48,6 +66,12 @@ android.sourceSets["main"].assets.srcDir(wakeAssets)
 tasks.named("preBuild") { dependsOn(prepareWakeModel) }
 
 dependencies {
+    // Joyride's original Android screen-control and WebRTC runtime.
+    implementation("androidx.activity:activity:1.13.0")
+    implementation("androidx.browser:browser:1.10.0")
+    implementation("io.github.dokar3:quickjs-kt-android:1.0.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("io.github.webrtc-sdk:android:150.7871.10")
     implementation("androidx.camera:camera-camera2:1.4.2")
     implementation("androidx.camera:camera-lifecycle:1.4.2")
     implementation("androidx.camera:camera-view:1.4.2")
