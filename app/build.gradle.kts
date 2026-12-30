@@ -67,8 +67,8 @@ tasks.named("preBuild") { dependsOn(prepareWakeModel) }
 
 dependencies {
     // Joyride's original Android screen-control and WebRTC runtime.
-    implementation("androidx.activity:activity:1.13.0")
-    implementation("androidx.browser:browser:1.10.0")
+    implementation("androidx.activity:activity:1.10.0")
+    implementation("androidx.browser:browser:1.8.0")
     implementation("io.github.dokar3:quickjs-kt-android:1.0.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("io.github.webrtc-sdk:android:150.7871.10")
