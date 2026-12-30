@@ -488,13 +488,28 @@ class MainActivity : ComponentActivity() {
                             }
                             HorizontalDivider(color=Edge)
                             TextButton(onClick={settings=false; bomPicker.open()}) { Text("Analyze BOM CSV") }
+                            HorizontalDivider(color=Edge)
+                            Text("Free phone control", style=MaterialTheme.typography.titleMedium)
+                            Text("Works independently of ChatGPT Pro and Skydive. Uses AITRONICS on-device commands and Android Accessibility permission.")
+                            Text("Supported examples: open apps, Home/Back/Recent apps, Quick Settings, read accessible screen text, scroll, draft a message, and review before sending.")
+                            Button(onClick={
+                                settings=false
+                                if (AssistantAccessibility.active == null) {
+                                    answer("Enable AITRONICS navigation in Android Accessibility settings. Return to AITRONICS after enabling it.")
+                                    launch(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                                } else {
+                                    answer("Free phone control is ready. Try: open camera, go home, recent apps, read screen, scroll down, or open WhatsApp.")
+                                }
+                            }, modifier=Modifier.fillMaxWidth()) { Text(if (AssistantAccessibility.active == null) "Enable Free phone control" else "Use Free phone control") }
+                            HorizontalDivider(color=Edge)
+                            Text("Optional: ChatGPT Skydive", style=MaterialTheme.typography.titleMedium)
+                            Text("Joyride-based remote screen-control mode. This is separate from Free phone control and requires eligible Skydive access, Android permissions, and network connectivity.")
                             TextButton(onClick={
                                 settings=false
                                 if (android.os.Build.VERSION.SDK_INT < 33) {
-                                    android.widget.Toast.makeText(this@MainActivity,"Screen control requires Android 13 or newer.",android.widget.Toast.LENGTH_LONG).show()
+                                    android.widget.Toast.makeText(this@MainActivity,"Skydive screen control requires Android 13 or newer.",android.widget.Toast.LENGTH_LONG).show()
                                 } else startActivity(Intent(this@MainActivity, inc.`fun`.joyride.MainActivity::class.java))
-                            }) { Text("Open AITRONICS screen-control mode") }
-                            Text("Screen control uses Android accessibility and screen-capture permissions. ChatGPT Skydive access is subject to account eligibility.")
+                            }) { Text("Open Skydive mode") }
                             Text("Assistant mode")
                             Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                                 listOf("Auto","Offline","Online").forEach { option ->
