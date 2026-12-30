@@ -11,7 +11,7 @@ plugins {
 }
 android {
     namespace = "com.aitronics.assistant"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.aitronics.assistant"
         minSdk = 26
