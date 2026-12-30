@@ -54,7 +54,7 @@ private fun Context.label(words: CharSequence, size: Int = 15, color: Int = mute
         includeFontPadding = false
         setTextColor(color)
         setLineSpacing(dp(2).toFloat(), 1f)
-        typeface = Typeface.create(Typeface.DEFAULT, weight, false)
+        typeface = if (weight >= 600) Typeface.create("sans-serif-medium", Typeface.NORMAL) else Typeface.DEFAULT
         breakStrategy = LineBreaker.BREAK_STRATEGY_BALANCED
     }
 
@@ -80,7 +80,7 @@ private fun Context.pill(words: String, primary: Boolean = true, tap: () -> Unit
         letterSpacing = 0f
         includeFontPadding = false
         gravity = Gravity.CENTER
-        typeface = Typeface.create(Typeface.DEFAULT, 600, false)
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         minimumHeight = dp(60)
         setPadding(dp(16), dp(12), dp(16), dp(12))
         filterTouchesWhenObscured = true
