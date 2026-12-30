@@ -4,6 +4,7 @@ import com.aitronics.assistant.R
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -43,7 +44,7 @@ internal class GalaxyGuideView @JvmOverloads constructor(
     private val installedStatus = context.getString(R.string.galaxy_installed)
     private val bounds = Path().apply { addRoundRect(0f, 0f, 360f, 246f, 24f, 24f, Path.Direction.CW) }
     private val metrics = Paint.FontMetrics()
-    private val night = resources.configuration.isNightModeActive
+    private val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
     private val surface = if (night) Color.BLACK else when (guide) {
         AccessGuide.GALAXY_13 -> 0xfff6f6f6.toInt()
         AccessGuide.GALAXY_14 -> 0xfff7f6f9.toInt()
