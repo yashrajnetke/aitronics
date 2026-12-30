@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import inc.`fun`.joyride.MainActivity as JoyrideMainActivity
 import inc.`fun`.joyride.skydive.SkydiveWindows
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +33,6 @@ class JoyrideIntegrationTest {
             PackageManager.GET_META_DATA
         )
         assertEquals("android.permission.BIND_ACCESSIBILITY_SERVICE", info.permission)
-        assertFalse(info.exported.not())
+        assertTrue(info.exported)
     }
 }
