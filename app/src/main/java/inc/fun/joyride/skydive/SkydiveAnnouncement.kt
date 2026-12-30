@@ -16,7 +16,7 @@ import android.view.animation.LinearInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import inc.`fun`.joyride.R
+
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
