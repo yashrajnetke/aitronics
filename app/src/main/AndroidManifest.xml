@@ -2,6 +2,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
@@ -33,5 +34,22 @@
     <service android:name=".AssistantNotificationListener" android:label="AITRONICS notification summaries" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="false">
         <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>
     </service>
-    <service android:name=".AssistantAccessibility" android:label="AITRONICS navigation" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true"><intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter><meta-data android:name="android.accessibilityservice" android:resource="@xml/assistant_accessibility"/></service></application>
+    <service android:name=".AssistantAccessibility" android:label="AITRONICS navigation" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true"><intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter><meta-data android:name="android.accessibilityservice" android:resource="@xml/assistant_accessibility"/></service>
+        <!-- Joyride screen-control mode is optional and keeps its own accessibility service. -->
+        <activity android:name="inc.fun.joyride.MainActivity" android:exported="false" android:launchMode="singleTask" />
+        <receiver android:name="inc.fun.joyride.StartWidget" android:exported="false" android:label="@string/widget_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/start_widget"/>
+        </receiver>
+        <service android:name="inc.fun.joyride.StartTile" android:exported="true" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:label="@string/app_name" android:icon="@drawable/notification_cursor">
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/>
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+        </service>
+        <service android:name="inc.fun.joyride.SignInService" android:exported="false" android:foregroundServiceType="shortService"/>
+        <service android:name="inc.fun.joyride.skydive.SkydiveForeground" android:exported="false" android:foregroundServiceType="mediaProjection|microphone"/>
+        <service android:name="inc.fun.joyride.skydive.SkydiveWindows" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true" android:label="@string/controls_name">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility"/>
+        </service>
+    </application>
 </manifest>
