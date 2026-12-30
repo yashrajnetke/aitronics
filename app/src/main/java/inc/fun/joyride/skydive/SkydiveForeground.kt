@@ -13,7 +13,7 @@ import android.util.Log
 import android.view.WindowManager
 import android.widget.Toast
 import inc.`fun`.joyride.MainActivity
-import inc.`fun`.joyride.R
+
 import inc.`fun`.joyride.SessionLimit
 import inc.`fun`.joyride.StartWidget
 import kotlinx.coroutines.flow.MutableStateFlow
