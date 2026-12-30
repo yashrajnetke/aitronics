@@ -1,7 +1,7 @@
 name: Android APK
 on:
   push:
-    branches: [main]
+    branches: [main, integration/joyride-aitronics]
   workflow_dispatch:
 jobs:
   build:
