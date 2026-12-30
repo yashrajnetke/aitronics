@@ -1,6 +1,7 @@
 import java.net.URI
 import java.security.MessageDigest
 import java.security.DigestInputStream
+import java.util.Base64
 
 plugins {
     id("com.android.application")
@@ -39,8 +40,8 @@ val prepareJoyrideResources by tasks.registering {
         val guideOut = guide.get().asFile
         cursorOut.parentFile.mkdirs()
         guideOut.parentFile.mkdirs()
-        cursorOut.writeBytes(java.util.Base64.getDecoder().decode(file("src/main/joyride-binary/cursor.b64").readText()))
-        guideOut.writeBytes(java.util.Base64.getDecoder().decode(file("src/main/joyride-binary/allow_restricted_settings.b64").readText()))
+        cursorOut.writeBytes(Base64.getDecoder().decode(file("src/main/joyride-binary/cursor.b64").readText()))
+        guideOut.writeBytes(Base64.getDecoder().decode(file("src/main/joyride-binary/allow_restricted_settings.b64").readText()))
     }
 }
 android.sourceSets["main"].res.srcDir(joyrideResources)
