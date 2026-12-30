@@ -2,6 +2,7 @@ import java.net.URI
 import java.security.MessageDigest
 import java.security.DigestInputStream
 import java.util.Base64
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -25,7 +26,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
 }
 val wakeAssets = layout.buildDirectory.dir("generated/wakeAssets")
 val joyrideResources = layout.buildDirectory.dir("generated/joyrideResources")
