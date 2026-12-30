@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package inc.`fun`.joyride.art
 
+import com.aitronics.assistant.R
+
 import android.animation.ValueAnimator
 import android.app.ActivityManager
 import android.content.Context
@@ -31,7 +33,7 @@ import android.view.animation.OvershootInterpolator
 import android.widget.*
 import androidx.core.net.toUri
 import inc.`fun`.joyride.AccessGuide
-import inc.`fun`.joyride.R
+
 import kotlin.math.roundToInt
 
 internal fun Context.dp(value: Int) = (resources.displayMetrics.density * value).roundToInt()
