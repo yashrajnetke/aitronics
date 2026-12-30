@@ -27,6 +27,8 @@ import android.widget.*
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.browser.auth.AuthTabIntent
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.browser.customtabs.CustomTabsClient
 import inc.`fun`.joyride.art.*
 import inc.`fun`.joyride.skydive.SkydiveForeground
@@ -79,10 +81,10 @@ class MainActivity : ComponentActivity() {
         container = ScrollView(this).apply {
             isFillViewport = true
             isVerticalScrollBarEnabled = false
-            setOnApplyWindowInsetsListener { v, insets ->
-                val safe = insets.getInsets(WindowInsets.Type.systemBars() or
-                    WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
-                val pad = ((windowManager.currentWindowMetrics.bounds.width() - safe.left - safe.right - dp(520)) / 2).coerceAtLeast(0)
+            ViewCompat.setOnApplyWindowInsetsListener(this) { v, insets ->
+                val safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
+                val pad = ((resources.displayMetrics.widthPixels - safe.left - safe.right - dp(520)) / 2).coerceAtLeast(0)
                 v.setPadding(safe.left + pad, safe.top, safe.right + pad, safe.bottom)
                 insets
             }
