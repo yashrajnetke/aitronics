@@ -7,7 +7,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.*
 import android.view.WindowManager.LayoutParams.*
 import android.widget.*
-import inc.`fun`.joyride.R
+
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
