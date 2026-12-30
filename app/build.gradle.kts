@@ -40,8 +40,8 @@ val prepareJoyrideResources by tasks.registering {
         val guideOut = guide.get().asFile
         cursorOut.parentFile.mkdirs()
         guideOut.parentFile.mkdirs()
-        cursorOut.writeBytes(Base64.getDecoder().decode(file("src/main/joyride-binary/cursor.b64").readText()))
-        guideOut.writeBytes(Base64.getDecoder().decode(file("src/main/joyride-binary/allow_restricted_settings.b64").readText()))
+        cursorOut.writeBytes(Base64.getMimeDecoder().decode(file("src/main/joyride-binary/cursor.b64").readText()))
+        guideOut.writeBytes(Base64.getMimeDecoder().decode(file("src/main/joyride-binary/allow_restricted_settings.b64").readText()))
     }
 }
 android.sourceSets["main"].res.srcDir(joyrideResources)
