@@ -8,7 +8,7 @@ import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.ViewConfiguration;
 import android.widget.Button;
-import inc.fun.joyride.R;
+import com.aitronics.assistant.R;
 
 /** Only the pouch changes the onboarding state. The other scenes are illustrations. */
 final class SkyView extends KineticView {
