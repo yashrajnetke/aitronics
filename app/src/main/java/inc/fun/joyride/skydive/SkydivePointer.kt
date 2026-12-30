@@ -11,7 +11,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
-import inc.`fun`.joyride.R
+
 import kotlin.math.roundToInt
 
 /** The cursor tip, pulse and injected touch all share the same screen coordinate.
