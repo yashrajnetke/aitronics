@@ -478,7 +478,7 @@ internal class HomeView(context: Context, start: () -> Unit, options: (View) -> 
         stateListAnimator = null
         setTextColor(Color.WHITE)
         textSize = 23f
-        typeface = Typeface.create(Typeface.DEFAULT, 600, false)
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
         setPadding(0, 0, 0, context.dp(32))
         filterTouchesWhenObscured = true
